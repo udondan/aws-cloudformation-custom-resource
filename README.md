@@ -143,6 +143,10 @@ const resource = new CustomResource(
 resource.setLogger(logger);
 ```
 
+## Security and contributing
+
+See [SECURITY.md](https://github.com/udondan/aws-cloudformation-custom-resource/blob/main/SECURITY.md) for how to report a vulnerability and what the library logs, and [CONTRIBUTING.md](https://github.com/udondan/aws-cloudformation-custom-resource/blob/main/CONTRIBUTING.md) for setup, tests and commit rules.
+
 ## Disclaimer
 
 This is an unofficial, independent open-source project and is not affiliated with, funded or endorsed by Amazon Web Services, Inc. or its affiliates. AWS, AWS CloudFormation, AWS Lambda and the names of other AWS services are trademarks of Amazon.com, Inc. or its affiliates. The names are used only to describe compatibility. Use at your own risk.
