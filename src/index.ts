@@ -479,7 +479,7 @@ export class CustomResource<
       headers: {
         /* eslint-disable @typescript-eslint/naming-convention */
         'content-type': '',
-        'content-length': bodyString.length,
+        'content-length': Buffer.byteLength(bodyString),
         /* eslint-enable @typescript-eslint/naming-convention */
       },
     };
