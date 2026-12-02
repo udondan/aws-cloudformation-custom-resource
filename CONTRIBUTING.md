@@ -48,7 +48,7 @@ node --test --enable-source-maps --test-name-pattern='<name>' src/index.test.js
 
 `test/lambda/index.ts` is a complete example of a custom resource, and the README points to it. Keep it in step with changes of the API.
 
-In CI, the `Test` job runs `make eslint`, `make test` and `make package` with credentials from GitHub OIDC. The `Queue` job (boarding-gate) lets one run at a time use the AWS account. On pull requests, the `changes` job decides whether the unit tests and the AWS test run at all. When the code or the deployment starts to depend on another file, add it to that filter in `.github/workflows/test.yml`, or the tests are skipped.
+In CI, the `Test` job runs `make eslint`, `make test` and `make package` with credentials from GitHub OIDC. The `Queue` job (boarding-gate) lets one run at a time use the AWS account. Pull requests from forks wait in that queue too: the Boarding gate for forks workflow takes the turn for them, because their token is read-only. They get no secrets and no OIDC token, so the `Test` job is skipped for them and the required check passes on the other jobs. To run the AWS test for a pull request from a fork, review its code and push its branch to the repository. On pull requests, the `changes` job decides whether the unit tests and the AWS test run at all. When the code or the deployment starts to depend on another file, add it to that filter in `.github/workflows/test.yml`, or the tests are skipped.
 
 ## Package
 
