@@ -130,12 +130,15 @@ function create(
   return resource;
 }
 
+let consoleLog: ReturnType<typeof mock.method>;
+
 beforeEach(() => {
-  // handleError() logs the raw error via console.log
-  mock.method(console, 'log', () => undefined);
+  // The library must only log through the configured logger
+  consoleLog = mock.method(console, 'log', () => undefined);
 });
 
 afterEach(() => {
+  assert.equal(consoleLog.mock.callCount(), 0);
   mock.restoreAll();
   mock.timers.reset();
 });
@@ -281,20 +284,36 @@ describe('CustomResource', () => {
       );
     });
 
-    const errors: [string, unknown, string][] = [
-      ['an Error', new Error('boom'), 'boom'],
-      ['a string', 'boom', 'boom'],
-      ['anything else', { code: 42 }, 'Unknown error: {"code":42}'],
+    const stackless = new Error('no stack');
+    stackless.stack = undefined;
+    const errors: [string, unknown, string, string | RegExp][] = [
+      ['an Error', new Error('boom'), 'boom', /^Error: boom\n\s+at /],
+      ['an Error without stack', stackless, 'no stack', 'no stack'],
+      ['a string', 'boom', 'boom', 'boom'],
+      [
+        'anything else',
+        { code: 42 },
+        'Unknown error: {"code":42}',
+        'Unknown error: {"code":42}',
+      ],
     ];
-    for (const [description, error, message] of errors) {
+    for (const [description, error, message, logged] of errors) {
       it(`sends FAILED when the handler rejects with ${description}`, async () => {
         const sent = mockHttps();
         const resource = create(makeEvent(), {
           // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- non-Error rejections are under test
           create: () => Promise.reject(error),
         });
+        const loggedErrors = mock.method(silentLogger, 'error');
 
         await resource.done();
+
+        const first = String(loggedErrors.mock.calls[0].arguments[0]);
+        if (typeof logged === 'string') {
+          assert.equal(first, logged);
+        } else {
+          assert.match(first, logged);
+        }
 
         assert.equal(sent[0].body.Status, 'FAILED');
         assert.equal(

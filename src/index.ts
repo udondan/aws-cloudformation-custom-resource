@@ -405,16 +405,16 @@ export class CustomResource<
   }
 
   private handleError(err: unknown) {
-    console.log(err);
-    this.logger.error(JSON.stringify(err, null, 2));
-
     let errorMessage: string;
     if (err instanceof Error) {
       errorMessage = err.message;
+      this.logger.error(err.stack ?? err.message);
     } else if (typeof err === 'string') {
       errorMessage = err;
+      this.logger.error(err);
     } else {
       errorMessage = `Unknown error: ${JSON.stringify(err)}`;
+      this.logger.error(errorMessage);
     }
 
     this.sendResponse('FAILED', errorMessage);
