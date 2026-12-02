@@ -6,7 +6,7 @@
 
 [![npm version](https://img.shields.io/npm/v/aws-cloudformation-custom-resource)][npm]
 [![npm](https://img.shields.io/npm/dt/aws-cloudformation-custom-resource)][npm]
-[![CI](https://github.com/udondan/aws-cloudformation-custom-resource/actions/workflows/test.yml/badge.svg?branch=main)][ci]
+[![Test](https://github.com/udondan/aws-cloudformation-custom-resource/actions/workflows/test.yml/badge.svg?branch=main)][ci]
 [![codecov](https://codecov.io/gh/udondan/aws-cloudformation-custom-resource/graph/badge.svg)][codecov]
 [![Maintainability](https://qlty.sh/gh/udondan/projects/aws-cloudformation-custom-resource/maintainability.svg)][qlty]
 [![License](https://img.shields.io/github/license/udondan/aws-cloudformation-custom-resource)][license]
