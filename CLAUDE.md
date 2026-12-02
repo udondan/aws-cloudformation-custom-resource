@@ -10,13 +10,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: its rules for setup, tests and co
 
 ## Build and CI
 
-`bun run build` just calls `make build`. The root and the `test/` workspace share one `bun.lock`. `make install-root` installs only the root package (`--filter`); the `unit`, coverage and publish jobs use it, and `make package` depends on it. `make unit-test` compiles with `tsconfig.unit.json` (only `src/**/*.ts`, so the dependencies of the `test/` app are not needed) and runs `src/index.test.js` with built-in coverage; the inline source maps map it back to `src/index.ts`, and it writes `lcov.info`.
+Tasks are defined in `mise.toml` (`mise tasks` lists them); longer logic is in `scripts/`. `bun run build` just calls `mise run build`. The root and the `test/` workspace share one `bun.lock`. `mise run install-root` installs only the root package (`--filter`); the `unit`, coverage and publish jobs use it, and the `package` task depends on it. `mise run unit-test` compiles with `tsconfig.unit.json` (only `src/**/*.ts`, so the dependencies of the `test/` app are not needed) and runs `src/index.test.js` with built-in coverage; the inline source maps map it back to `src/index.ts`, and it writes `lcov.info`.
 
 In `.github/workflows/test.yml`, every job except `coverage` and `required` waits for boarding-gate and fails if it failed: while another run holds the turn, the branch likely needs a rebase anyway. Runs of forks get their turn from `.github/workflows/boarding-gate-forks.yml` (`workflow_run`, writable token): it must never check out or run the pull request's code. The `Test` job is skipped for forks, which get no secrets or OIDC token. Never use `pull_request_target` to give forks the AWS role. `unit` uploads `lcov.info` to Codecov via OIDC on pull requests, and the `Test` job (AWS deploy) only runs if `unit` passed. `coverage` waits for the `codecov/project` and `codecov/patch` checks. `.github/workflows/coverage-main.yml` uploads coverage on pushes to `main`, so pull requests have a base to compare against. The `actions` job runs actionlint (with shellcheck) and zizmor, pinned in `mise.toml`. The publish job runs in the `npm` GitHub Environment and authenticates with npm trusted publishing (OIDC); there is no npm token.
 
 ## Build output
 
-`tsc` has no `outDir`. `.js` and `.d.ts` files are written next to the `.ts` sources and are gitignored. `package.json` `main`/`types` point to `src/index.js`/`src/index.d.ts`. `.npmignore` ignores everything except `*.js`/`*.d.ts` and excludes `test` and the compiled `*.test.*` files. Adding another source file to the package changes the file count and breaks the `make package` check (the Makefile expects exactly 5 files).
+`tsc` has no `outDir`. `.js` and `.d.ts` files are written next to the `.ts` sources and are gitignored. `package.json` `main`/`types` point to `src/index.js`/`src/index.d.ts`. `.npmignore` ignores everything except `*.js`/`*.d.ts` and excludes `test` and the compiled `*.test.*` files. Adding another source file to the package changes the file count and breaks the `package` task (`scripts/check-package.sh` expects exactly 5 files).
 
 ## Architecture (`src/index.ts`)
 
@@ -30,7 +30,7 @@ In `.github/workflows/test.yml`, every job except `coverage` and `required` wait
 
 ## Test app (`test/`)
 
-A Bun workspace (root `package.json` `workspaces`) with its own `package.json` and `Makefile`. There is no separate lockfile, the root `bun.lock` covers it. It depends on the library through `"aws-cloudformation-custom-resource": "workspace:*"`, a symlink to the repo root, so it always uses the freshly built `src/index.js`. `cdk.json` runs the CDK app directly with `bun bin/app.ts`, no ts-node. `test/lambda/index.ts` is a full usage example (an SSM parameter custom resource with tags, bundled by `NodejsFunction`/esbuild). `test/lib/parameter.ts` is the CDK construct that wires it up.
+A Bun workspace (root `package.json` `workspaces`) with its own `package.json`; its tasks are the `test:*` tasks in the root `mise.toml`, which set `AWS_REGION` from `[vars] aws_region`. There is no separate lockfile, the root `bun.lock` covers it. It depends on the library through `"aws-cloudformation-custom-resource": "workspace:*"`, a symlink to the repo root, so it always uses the freshly built `src/index.js`. `cdk.json` runs the CDK app directly with `bun bin/app.ts`, no ts-node. `test/lambda/index.ts` is a full usage example (an SSM parameter custom resource with tags, bundled by `NodejsFunction`/esbuild). `test/lib/parameter.ts` is the CDK construct that wires it up.
 
 ## Conventions
 

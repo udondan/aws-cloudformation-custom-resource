@@ -12,6 +12,11 @@ on:
 
 permissions: {}
 
+# The jobs install only the tools they need (install_args of jdx/mise-action).
+# Keep `mise run` from installing the others.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 concurrency:
   group: coverage-${{ github.ref }}
   cancel-in-progress: false
@@ -35,10 +40,10 @@ jobs:
           install_args: node bun # versions from mise.toml
 
       - name: Install dependencies
-        run: make install-root
+        run: mise run install-root
 
       - name: Unit tests
-        run: make unit-test
+        run: mise run unit-test
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
