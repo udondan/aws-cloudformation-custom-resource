@@ -50,7 +50,7 @@ node --test --enable-source-maps --test-name-pattern='<name>' src/index.test.js
 
 In CI, the `Test` job runs `mise run eslint`, `mise run test` and `mise run package` with credentials from GitHub OIDC. The `Queue` job (boarding-gate) lets one run at a time use the AWS account. Pull requests from forks wait in that queue too: the Boarding gate for forks workflow takes the turn for them, because their token is read-only. They get no secrets and no OIDC token, so the `Test` job is skipped for them and the required check passes on the other jobs. To run the AWS test for a pull request from a fork, review its code and push its branch to the repository. On pull requests, the `changes` job decides whether the unit tests and the AWS test run at all. When the code or the deployment starts to depend on another file, add it to that filter in `.github/workflows/test.yml`, or the tests are skipped.
 
-CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: a skipped analysis passes, and an analysis fails on an alert of severity `error` or of security severity high or above.
+CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: a skipped analysis passes, and an analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 
 ## Package
 
