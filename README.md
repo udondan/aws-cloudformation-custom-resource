@@ -18,7 +18,7 @@ Helper for managing custom AWS CloudFormation resources in a Lambda function.
 
 ## Usage
 
-You can find a complete example in the [test](test) directory.
+You can find a complete example in the [test](https://github.com/udondan/aws-cloudformation-custom-resource/tree/main/test) directory.
 
 The use of generics is optional. If no `ResourceProperties` is passed to the `Event` and `CustomResource`, the default type is `Records<string, string>`.
 
