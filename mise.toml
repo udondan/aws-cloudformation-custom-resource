@@ -8,3 +8,84 @@ actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.11.0"
 zizmor = "1.33.1"
+
+# The AWS test deploys to this region. Every step, including the SSM call,
+# uses it, whatever the default region of the AWS profile is.
+[vars]
+aws_region = "us-east-1"
+
+# Tasks: `mise tasks` lists them, `mise run <task>` runs one.
+[tasks.install]
+description = "bun install for the library and the test app in test/"
+run = "bun install --frozen-lockfile"
+
+[tasks.install-root]
+description = "bun install for the library only, without the test app"
+run = "bun install --frozen-lockfile --filter aws-cloudformation-custom-resource"
+
+[tasks.build]
+description = "Delete compiled *.js and *.d.ts files, then compile with tsc"
+depends = ["install"]
+run = [
+  "find . -type f \\( -name '*.js' -o -name '*.d.ts' \\) ! -path './node_modules/*' ! -path './test/node_modules/*' -exec rm -f {} +",
+  "bunx tsc",
+]
+
+[tasks.eslint]
+description = "ESLint with type-checked rules and Prettier"
+run = ["bunx eslint --version", "bunx eslint ."]
+
+# Runs on the compiled JS. The inline source maps map the coverage back to the
+# .ts sources. Fails if any line, branch or function of src/index.ts is not covered.
+[tasks.unit-test]
+description = "Unit tests with coverage, writes lcov.info"
+run = [
+  "bunx tsc -p tsconfig.unit.json",
+  """node --test \
+  --enable-source-maps \
+  --experimental-test-coverage \
+  --test-coverage-lines=100 \
+  --test-coverage-branches=100 \
+  --test-coverage-functions=100 \
+  --test-reporter=spec --test-reporter-destination=stdout \
+  --test-reporter=lcov --test-reporter-destination=lcov.info \
+  src/index.test.js""",
+]
+
+[tasks.package]
+description = "Check the content of the npm package, publishes nothing"
+depends = ["install-root"]
+run = "scripts/check-package.sh"
+
+[tasks.publish]
+description = "Publish to npm. Only the Publish workflow runs it"
+depends = ["package"]
+run = "npm publish"
+
+[tasks.test]
+description = "Deploy the test stack twice to AWS, check it and destroy it"
+env = { AWS_REGION = "{{vars.aws_region}}" }
+run = "scripts/integration-test.sh"
+
+[tasks."test:build"]
+description = "Compile the CDK app in test/"
+dir = "test"
+run = "bun run build"
+
+[tasks."test:diff"]
+description = "cdk diff of the test stack"
+dir = "test"
+env = { AWS_REGION = "{{vars.aws_region}}" }
+run = "bun run cdk diff --color"
+
+[tasks."test:deploy"]
+description = "cdk deploy of the test stack"
+dir = "test"
+env = { AWS_REGION = "{{vars.aws_region}}" }
+run = "bun run cdk deploy --color --require-approval never"
+
+[tasks."test:destroy"]
+description = "cdk destroy of the test stack"
+dir = "test"
+env = { AWS_REGION = "{{vars.aws_region}}" }
+run = "bun run cdk destroy --color --force"

@@ -4,6 +4,11 @@ name: Test
 permissions:
   contents: read
 
+# The jobs install only the tools they need (install_args of jdx/mise-action).
+# Keep `mise run` from installing the others.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 on:
   pull_request:
     branches:
@@ -60,7 +65,7 @@ jobs:
               - package.json
               - bun.lock
               - mise.toml
-              - Makefile
+              - scripts/**
               - tsconfig*.json
               - eslint.config.mjs
               - .prettierrc
@@ -102,10 +107,10 @@ jobs:
 
 
       - name: Install dependencies
-        run: make install
+        run: mise run install
 
       - name: Linting
-        run: make eslint
+        run: mise run eslint
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
@@ -114,12 +119,10 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Test package
-        run: make test
-        env:
-          AWS_REGION: us-east-1
+        run: mise run test
 
       - name: Test building package
-        run: make package
+        run: mise run package
 
   # Unit tests with coverage. The AWS test only runs if they pass.
   unit:
@@ -147,11 +150,11 @@ jobs:
           install_args: node bun # versions from mise.toml
 
       - name: Install dependencies
-        run: make install-root
+        run: mise run install-root
 
       # Fails below 100 % line, branch or function coverage.
       - name: Unit tests
-        run: make unit-test
+        run: mise run unit-test
 
       # main uploads its coverage in the Coverage workflow. For forks the
       # action uploads without a token instead of OIDC.

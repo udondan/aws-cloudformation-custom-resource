@@ -15,6 +15,11 @@ on:
 permissions:
   contents: read
 
+# The jobs install only the tools they need (install_args of jdx/mise-action).
+# Keep `mise run` from installing the others.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 # No caches in this workflow: a poisoned cache must not reach the published package.
 jobs:
   package:
@@ -33,7 +38,7 @@ jobs:
           install_args: node bun # versions from mise.toml
           cache: false
 
-      - run: make package
+      - run: mise run package
 
   publish:
     name: Publish to npm
@@ -59,4 +64,4 @@ jobs:
           install_args: node bun # versions from mise.toml
           cache: false
 
-      - run: make publish
+      - run: mise run publish

@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "scripts": {
-    "build": "make build"
+    "build": "mise run build"
   },
   "repository": {
     "type": "git",
