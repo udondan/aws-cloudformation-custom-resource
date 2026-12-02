@@ -14,7 +14,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Only one run at a time may use the AWS test account.
+  # Only one run at a time may use the AWS test account. Runs of forks wait
+  # here as well. They can't take the turn with their read-only token, the
+  # Boarding gate for forks workflow takes it for them.
   boarding-gate:
     name: Queue
     permissions:
@@ -64,6 +66,7 @@ jobs:
               - .prettierrc
               - .npmignore
               - .github/workflows/test.yml
+              - .github/workflows/boarding-gate-forks.yml
 
   test:
     name: Test
@@ -72,7 +75,11 @@ jobs:
     # boarding-gate failed and fail it in the first step. Only run it if the
     # unit tests passed: they are skipped if no code changed, and if they
     # failed, the required job fails on their result.
-    if: ${{ !cancelled() && needs.unit.result == 'success' }}
+    # Skipped for forks: they get no secrets and no OIDC token. Never move this
+    # to pull_request_target, which would run the fork's code with the AWS
+    # role. To run the AWS test for a fork, push its branch to this repository
+    # after reviewing the code.
+    if: ${{ !cancelled() && needs.unit.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write # OIDC token for assuming the AWS role

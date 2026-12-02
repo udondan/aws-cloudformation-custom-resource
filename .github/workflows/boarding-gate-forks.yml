@@ -1,0 +1,32 @@
+---
+# Runs of pull requests from forks get a read-only token and can't take the
+# turn in the boarding-gate queue themselves. This workflow takes it on their
+# behalf, see https://github.com/udondan/boarding-gate#pull-requests-from-forks
+#
+# workflow_run runs this file from the default branch with a writable token.
+# It must never check out or run code of the pull request, and it gets no AWS
+# credentials.
+name: Boarding gate for forks
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] no code of the pull request is run
+    workflows: [Test]
+    types: [in_progress]
+
+permissions: {}
+
+jobs:
+  boarding-gate:
+    name: Queue
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name != github.repository
+    permissions:
+      actions: read
+      contents: write # lock refs under refs/boarding-gate/
+      pull-requests: read # labels for label-weights
+      statuses: write # queue position as commit status
+    # Same inputs as the Queue job in test.yml, so both see the same queue.
+    uses: udondan/boarding-gate/.github/workflows/boarding-gate.yml@v1
+    with:
+      run-id: ${{ format('{0}', github.event.workflow_run.id) }}
+    secrets:
+      update-token: ${{ secrets.OVERRIDE_TOKEN }}
