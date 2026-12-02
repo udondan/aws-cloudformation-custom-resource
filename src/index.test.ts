@@ -185,11 +185,26 @@ describe('CustomResource', () => {
     assert.equal(options.method, 'PUT');
     assert.deepEqual(options.headers, {
       'content-type': '',
-      'content-length': JSON.stringify(body).length,
+      'content-length': Buffer.byteLength(JSON.stringify(body)),
     });
     assert.equal(body.StackId, 'stack-id');
     assert.equal(body.RequestId, 'request-id');
     assert.equal(body.LogicalResourceId, 'logical-id');
+  });
+
+  it('sends the content-length in bytes for non-ASCII content', async () => {
+    const sent = mockHttps();
+    const resource = create(makeEvent());
+    resource.setPhysicalResourceId('größe-🚀');
+
+    await resource.done();
+
+    const bodyString = JSON.stringify(sent[0].body);
+    assert.notEqual(Buffer.byteLength(bodyString), bodyString.length);
+    assert.deepEqual(sent[0].options.headers, {
+      'content-type': '',
+      'content-length': Buffer.byteLength(bodyString),
+    });
   });
 
   it('returns response values and the NoEcho flag', async () => {
