@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.6](https://github.com/udondan/aws-cloudformation-custom-resource/compare/v5.1.5...v5.1.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* log errors through the configured logger only ([#493](https://github.com/udondan/aws-cloudformation-custom-resource/issues/493)) ([dac2f9c](https://github.com/udondan/aws-cloudformation-custom-resource/commit/dac2f9cbb88182863025a20f8b826413e85c3548)), closes [#481](https://github.com/udondan/aws-cloudformation-custom-resource/issues/481)
+* send the content-length in bytes ([#491](https://github.com/udondan/aws-cloudformation-custom-resource/issues/491)) ([1da23e6](https://github.com/udondan/aws-cloudformation-custom-resource/commit/1da23e66602d40704f33650d485d306e7e9090fa)), closes [#482](https://github.com/udondan/aws-cloudformation-custom-resource/issues/482)
+
 ## [5.1.5](https://github.com/udondan/aws-cloudformation-custom-resource/compare/v5.1.4...v5.1.5) (2026-11-02)
 
 
