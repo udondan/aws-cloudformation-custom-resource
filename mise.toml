@@ -58,6 +58,7 @@ run = [
   """node --test \
   --enable-source-maps \
   --experimental-test-coverage \
+  --test-coverage-exclude='**/*.test.*' \
   --test-coverage-lines=100 \
   --test-coverage-branches=100 \
   --test-coverage-functions=100 \
