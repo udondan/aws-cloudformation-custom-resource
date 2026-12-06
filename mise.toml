@@ -15,6 +15,20 @@ zizmor = "1.33.1"
 aws_region = "us-east-1"
 
 # Tasks: `mise tasks` lists them, `mise run <task>` runs one.
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for hook in .githooks/*; do
+  name="$(basename "$hook")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+done
+"""
+
 [tasks.install]
 description = "bun install for the library and the test app in test/"
 run = "bun install --frozen-lockfile"

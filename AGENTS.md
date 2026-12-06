@@ -4,6 +4,8 @@ Instructions for coding agents. `CLAUDE.md` is a symlink to this file.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything: its rules for setup, tests and commits apply to agents too.
 
+Run `mise run hooks` before the first commit to install the git hooks from `.githooks` (see Setup in CONTRIBUTING.md for what they check). Never bypass them with `--no-verify`.
+
 ## Project
 
 `aws-cloudformation-custom-resource` is a small npm library that helps Lambda functions implement CloudFormation custom resources. All library code is in `src/index.ts`. It has no runtime dependencies and uses only Node's `https` module.
