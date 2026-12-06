@@ -18,12 +18,20 @@ Longer task logic is in `scripts/`.
 
 `tsc` writes the `.js` and `.d.ts` files next to the `.ts` sources. They are ignored by git.
 
-CI also runs [qlty](https://docs.qlty.sh/cli/quickstart) with the plugins of `.qlty/qlty.toml` and fails a pull request on new code smells against `main`. With qlty installed, check that locally:
+For the git hooks you also need [qlty](https://docs.qlty.sh/cli/quickstart) and [jq](https://jqlang.org/download/). Install the hooks once, after `mise run install`:
 
 ```sh
-qlty check --all
-qlty smells --upstream origin/main
+mise run hooks
 ```
+
+`mise run hooks` links every script of `.githooks` into the hooks directory of the repository, which all worktrees share. It installs the pre-commit hook, which runs the fast checks of CI:
+
+- `mise run eslint` (ESLint with Prettier)
+- a type check of `src/` with `tsc --noEmit`
+- `qlty check --all` with the plugins of `.qlty/qlty.toml`, and the qlty smells that are new against `origin/main`, which is what fails a pull request
+- when the commit changes `.github/` or `mise.toml`: actionlint (with shellcheck) and zizmor, in the versions of `mise.toml`. zizmor runs offline here, CI also runs its online audits.
+
+Slow checks, like the unit tests and the AWS test, do not run in a hook. Never skip the hooks with `--no-verify`.
 
 ## Unit tests
 
