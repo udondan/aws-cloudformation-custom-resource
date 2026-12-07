@@ -24,7 +24,7 @@ For the git hooks you also need [qlty](https://docs.qlty.sh/cli/quickstart) and 
 mise run hooks
 ```
 
-`mise run hooks` links every script of `.githooks` into the hooks directory of the repository, which all worktrees share. It installs the pre-commit hook, which runs the fast checks of CI:
+`mise run hooks` links every script of `.githooks` into the hooks directory of the repository, which all worktrees share. Run it again in the main checkout after a hook was added. It installs the pre-commit hook, which runs the fast checks of CI:
 
 - `mise run eslint` (ESLint with Prettier)
 - a type check of `src/` with `tsc --noEmit`
