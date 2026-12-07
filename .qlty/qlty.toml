@@ -29,7 +29,7 @@ exclude_patterns = [
   "**/templates/**",
   "**/testdata/**",
   "**/vendor/**",
-  "**/.claude/**",
+  ".claude/**",
 ]
 
 test_patterns = [
