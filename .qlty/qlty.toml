@@ -93,6 +93,10 @@ name = "shellcheck"
 [[plugin]]
 name = "shfmt"
 
+# qlty doesn't detect the git hooks by their shebang, so list them by path.
+[file_types.shell]
+globs = ["*.sh", "*.bash", ".githooks/*"]
+
 # handle() starts from a setTimeout in the constructor on purpose: callers can
 # still run setLogger(), setNoEcho() etc. right after constructing the resource.
 [[triage]]
