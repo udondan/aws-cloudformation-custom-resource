@@ -1,0 +1,6 @@
+**/*.d.ts
+**/*.js
+*.tgz
+node_modules
+test/cdk.out
+lcov.info

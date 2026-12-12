@@ -1,0 +1,53 @@
+---
+name: Coverage
+
+# Codecov compares the coverage of a pull request against main, so main needs
+# a report as well. This workflow runs the unit tests on every push to main
+# and uploads their coverage.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+# The jobs install only the tools they need (install_args of jdx/mise-action).
+# Keep `mise run` from installing the others.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov upload via OIDC
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js and Bun
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: node bun # versions from mise.toml
+
+      - name: Install dependencies
+        run: mise run install-root
+
+      - name: Unit tests
+        run: mise run unit-test
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          files: lcov.info
