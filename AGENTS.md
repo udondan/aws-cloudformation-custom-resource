@@ -38,4 +38,4 @@ A Bun workspace (root `package.json` `workspaces`) with its own `package.json`; 
 
 - ESLint enforces `@typescript-eslint/naming-convention`. AWS/CloudFormation PascalCase keys are wrapped in `/* eslint-disable @typescript-eslint/naming-convention */` blocks. Unused variables must start with `_`. Use template literals instead of string concatenation (`prefer-template`).
 - Dependencies are updated by Renovate with the shared config that `renovate.json` extends.
-- Actions maintained by GitHub (`actions/*`, `github/*`) and the boarding-gate reusable workflow are referenced by version tag. All other actions are pinned to a full commit SHA with a `# vX.Y.Z` comment. zizmor (`.github/zizmor.yml`) fails CI otherwise.
+- Actions maintained by GitHub (`actions/*`, `github/*`), the boarding-gate reusable workflow and the review-loop action are referenced by version tag. All other actions are pinned to a full commit SHA with a `# vX.Y.Z` comment. zizmor (`.github/zizmor.yml`) fails CI otherwise.
