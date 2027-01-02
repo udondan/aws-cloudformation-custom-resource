@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-ssm": "3.1199.0",
-    "aws-cdk-lib": "2.280.0",
+    "aws-cdk-lib": "2.280.1",
     "aws-cloudformation-custom-resource": "workspace:*",
     "constructs": "10.8.1"
   }
